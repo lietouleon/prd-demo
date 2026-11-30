@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>订单详情（资产快照）</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    html, body {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    #root {
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      height: 100%;
+      min-height: 100vh;
+      overflow: visible;
+    }
+    body.is-element-page #root {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+  <style>
+.order-detail-page{min-height:100vh;padding:20px 24px 48px;background:#f5f5f5;color:#1f1f1f;font-size:14px;line-height:22px}.order-detail-sheet{max-width:1360px;margin:0 auto;padding:20px 24px 32px;background:#fff;border:1px solid #f0f0f0;border-radius:8px}.order-game-banner{display:flex;align-items:center;gap:12px;margin-bottom:14px}.game-badge-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;background:linear-gradient(135deg,#062b26,#0f8b6d);color:#7ef7d4;font-weight:700;font-size:15px;flex-shrink:0}.game-banner-title{font-size:16px;font-weight:500;color:#1f1f1f}.order-summary-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;padding:14px 20px;margin-bottom:22px;background:#f7f8fa;border:1px solid #eceef2;border-radius:6px}.summary-kv{display:flex;align-items:center;gap:24px;font-size:14px}.summary-label{min-width:64px;color:#595959;text-align:right}.summary-value{color:#1f1f1f;font-variant-numeric:tabular-nums}.order-section{margin-bottom:22px}.order-section:last-child{margin-bottom:0}.section-header-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.section-title-group{display:flex;align-items:center;gap:10px}.section-title{position:relative;margin:0;padding-left:10px;font-size:15px;font-weight:600;line-height:22px;color:#1f1f1f}.section-title:before{content:"";position:absolute;left:0;top:4px;width:3px;height:14px;border-radius:2px;background:#ff6209}.legacy-grid-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid #e8eaed}.legacy-grid-table th,.legacy-grid-table td{padding:12px 14px;border:1px solid #e8eaed;text-align:left;vertical-align:middle;font-size:14px;line-height:22px;word-break:break-word}.legacy-grid-table th{background:#fafafa;color:#595959;font-weight:500}.legacy-grid-table td{color:#1f1f1f}.cell-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cell-muted{color:#8c8c8c;font-size:13px}.cell-divider{margin:8px 0;border-top:1px solid #e8eaed}.inline-link{color:#1677ff;cursor:pointer}.inline-link:hover{text-decoration:underline}.inline-orange-action{margin-left:10px;color:#fa8c16;font-size:13px;cursor:pointer}.inline-orange-action:hover{text-decoration:underline}.thumb-strip{display:flex;flex-wrap:wrap;gap:6px}.thumb-placeholder{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:28px;padding:0 8px;border-radius:4px;border:1px solid #303846;background:linear-gradient(135deg,#1b222c,#2c3747);color:#d0d7e2;font-size:11px;line-height:1.2;text-align:center;white-space:nowrap}.snapshot-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.snapshot-hint{font-size:12px;color:#8c8c8c}.snapshot-split-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #e8eaed;border-radius:6px;background:#fff;overflow:hidden}.snapshot-pane{display:flex;flex-direction:column;min-width:0}.snapshot-pane+.snapshot-pane{border-left:1px solid #e8eaed}.snapshot-pane-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:#fafafa;border-bottom:1px solid #e8eaed}.snapshot-pane-title-wrap{display:flex;align-items:center;gap:8px}.snapshot-pane-title{font-size:14px;font-weight:600;color:#1f1f1f}.snapshot-pane-meta{font-size:12px;color:#8c8c8c}.snapshot-pane-time{font-size:12px;color:#595959;font-variant-numeric:tabular-nums}.snapshot-pane-body{padding:14px 16px 16px;flex:1}.snapshot-group-title{margin-bottom:8px;font-size:13px;font-weight:600;color:#595959}.snapshot-metric-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.snapshot-metric-line+.snapshot-metric-line{margin-top:8px}.snapshot-metric-item{display:inline-flex;align-items:baseline;padding:2px 8px;border-radius:4px;border:1px solid transparent;font-size:14px;line-height:22px;color:#1f1f1f;cursor:default;transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease;outline:none}.snapshot-metric-label{color:#595959}.snapshot-metric-value{color:#1f1f1f;font-variant-numeric:tabular-nums}.snapshot-metric-item.is-diff-decrease{background-color:#fff1f0;border-color:#ffccc7}.snapshot-metric-item.is-diff-decrease .snapshot-metric-value{color:#cf1322;font-weight:500}.snapshot-metric-item.is-diff-increase{background-color:#f6ffed;border-color:#b7eb8f}.snapshot-metric-item.is-diff-increase .snapshot-metric-value{color:#389e0d;font-weight:500}.snapshot-metric-item.is-diff-changed{background-color:#fff7e6;border-color:#ffe58f}.snapshot-metric-item.is-diff-changed .snapshot-metric-value{color:#d46b08;font-weight:500}.snapshot-metric-item.is-linked-hover{background-color:#e6f4ff;border-color:#1677ff;box-shadow:0 0 0 1px #1677ff40}.snapshot-metric-item.is-linked-hover .snapshot-metric-label{color:#0958d9}.snapshot-metric-item.is-linked-hover .snapshot-metric-value{color:#0958d9;font-weight:600}.snapshot-metric-item.is-diff-decrease.is-linked-hover{background-color:#ffebe8;border-color:#1677ff}.snapshot-metric-item.is-diff-increase.is-linked-hover{background-color:#e9f9df;border-color:#1677ff}.snapshot-metric-item.is-diff-changed.is-linked-hover{background-color:#fff0d1;border-color:#1677ff}.snapshot-missing-counterpart{margin-top:8px}.snapshot-metric-item.is-placeholder{border-style:dashed}.snapshot-empty-wrap{padding:12px 0}.snapshot-empty-text{font-size:13px;color:#8c8c8c}@media (max-width: 900px){.order-detail-page{padding:12px}.order-detail-sheet{padding:14px}.order-summary-box{grid-template-columns:1fr;gap:8px;padding:12px 14px}.summary-kv{gap:12px}.summary-label{text-align:left;min-width:60px}.snapshot-split-grid{grid-template-columns:1fr}.snapshot-pane+.snapshot-pane{border-left:none;border-top:1px solid #e8eaed}.legacy-table-scroll{overflow-x:auto}.legacy-grid-table{min-width:680px}}
+
+  </style>
+</head>
+<body>
+
+  <script>
+    (function () {
+      var isComponent = false;
+      if (document.body && (isComponent || window.location.pathname.includes('/components/'))) {
+        document.body.classList.add('is-element-page');
+      }
+    })();
+  </script>
+
+  <div id="root"></div>
+
+  
+  <script src="./assets/react.production.min.js"></script>
+  <script src="./assets/react-dom.production.min.js"></script>
+  <script src="./assets/export-html-bootstrap.js"></script>
+
+  <script>
+    function waitForBootstrap(timeoutMs) {
+      timeoutMs = timeoutMs || 10000;
+      return new Promise(function (resolve, reject) {
+        var startedAt = Date.now();
+        function check() {
+          if (window.HtmlTemplateBootstrap) {
+            resolve(window.HtmlTemplateBootstrap);
+            return;
+          }
+          if (Date.now() - startedAt >= timeoutMs) {
+            reject(new Error('[Html Template] Bootstrap 初始化超时'));
+            return;
+          }
+          setTimeout(check, 10);
+        }
+        check();
+      });
+    }
+
+    function loadEntryScript(src) {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.onload = function () { resolve(); };
+        script.onerror = function () { reject(new Error('[Html Template] 入口脚本加载失败: ' + src)); };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function bootstrapAndRender() {
+      try {
+        var bootstrap = await waitForBootstrap();
+        var renderComponent = bootstrap.renderComponent;
+        window.React = bootstrap.React;
+        window.ReactDOM = bootstrap.ReactDOM;
+
+        await loadEntryScript('./index.js');
+        
+
+        var Component = window.UserComponent && (window.UserComponent.Component || window.UserComponent.default || window.UserComponent);
+        if (!Component) {
+          throw new Error('[Html Template] 入口脚本未暴露 UserComponent');
+        }
+
+        renderComponent(Component);
+      } catch (error) {
+        console.error('[Html Template] 页面初始化失败:', error);
+      }
+    }
+
+    bootstrapAndRender();
+  </script>
+
+</body>
+</html>
