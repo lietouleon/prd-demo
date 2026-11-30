@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>租号帮原型导航 - yyzy_prd</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-secondary: #6b7280;
+      --primary: #1677ff;
+      --primary-bg: #e6f4ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --muted: #6b7280;
+      --muted-bg: #f3f4f6;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search {
+      width: 240px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+    }
+
+    .summary {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .section {
+      margin-top: 28px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .card.is-missing {
+      opacity: 0.72;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--muted-bg);
+      color: var(--muted);
+    }
+
+    .badge.is-ready {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge.is-checking {
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+
+    .card-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .empty {
+      padding: 40px 16px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1 class="title">租号帮原型导航</h1>
+        <p class="subtitle">点击已发布的原型卡片即可直接预览；未发布条目需先在 Axhub Make 导出推送。</p>
+      </div>
+      <div class="toolbar">
+        <input id="searchInput" class="search" type="search" placeholder="搜索原型名称或目录..." aria-label="搜索原型" />
+      </div>
+    </header>
+
+    <div id="summary" class="summary">正在检测已发布原型状态...</div>
+    <div id="sections"></div>
+    <div id="emptyState" class="empty hidden">没有匹配的原型条目</div>
+  </main>
+
+  <script>
+    (function () {
+      var GROUPS = [
+        {
+          title: '核心业务端',
+          items: [
+            { id: 'owner-management-console', title: '租号帮-号主端-PC' },
+            { id: 'order-detail-asset-snapshot', title: '订单详情资产快照' },
+            { id: 'rental-platform', title: '租号帮-用户端-PC' },
+            { id: 'owner-account-management', title: '号主账号管理' },
+            { id: 'store-business-analysis', title: '店铺经营分析' },
+            { id: 'axure-html-1792064866061', title: '账号管理-移动端' }
+          ]
+        },
+        {
+          title: '租号帮-管理后台',
+          items: [
+            { id: 'coupon-records', title: '卡券记录' },
+            { id: 'account-anomaly-statistics', title: '账号异常统计' },
+            { id: 'account-authorization-statistics', title: '账号授权统计' },
+            { id: 'advertising-data', title: '广告数据' },
+            { id: 'account-anomaly-statistics-wireframe', title: '账号异常统计（线框版）' }
+          ]
+        }
+      ];
+
+      var sectionsEl = document.getElementById('sections');
+      var summaryEl = document.getElementById('summary');
+      var searchInput = document.getElementById('searchInput');
+      var emptyState = document.getElementById('emptyState');
+      var cards = [];
+
+      function render() {
+        sectionsEl.innerHTML = '';
+        cards = [];
+
+        GROUPS.forEach(function (group) {
+          var section = document.createElement('section');
+          section.className = 'section';
+
+          var heading = document.createElement('h2');
+          heading.className = 'section-title';
+          heading.textContent = group.title;
+
+          var grid = document.createElement('div');
+          grid.className = 'grid';
+
+          group.items.forEach(function (item) {
+            var href = './' + item.id + '/';
+            var card = document.createElement('a');
+            card.className = 'card';
+            card.href = href;
+            card.dataset.search = (item.title + ' ' + item.id).toLowerCase();
+
+            var top = document.createElement('div');
+            top.className = 'card-top';
+
+            var name = document.createElement('h3');
+            name.className = 'card-name';
+            name.textContent = item.title;
+
+            var badge = document.createElement('span');
+            badge.className = 'badge is-checking';
+            badge.textContent = '检测中';
+
+            top.appendChild(name);
+            top.appendChild(badge);
+
+            var pathEl = document.createElement('div');
+            pathEl.className = 'card-path';
+            pathEl.textContent = href;
+
+            card.appendChild(top);
+            card.appendChild(pathEl);
+            grid.appendChild(card);
+
+            cards.push({ item: item, card: card, badge: badge, section: section });
+          });
+
+          section.appendChild(heading);
+          section.appendChild(grid);
+          sectionsEl.appendChild(section);
+        });
+      }
+
+      function checkAvailability() {
+        var readyCount = 0;
+        var finished = 0;
+        var total = cards.length;
+
+        function updateSummary() {
+          if (finished < total) {
+            summaryEl.textContent = '正在检测发布状态 (' + finished + '/' + total + ')...';
+          } else {
+            summaryEl.textContent = '共 ' + total + ' 个原型，其中 ' + readyCount + ' 个已在当前站点发布';
+          }
+        }
+
+        cards.forEach(function (entry) {
+          var url = './' + entry.item.id + '/index.html';
+          fetch(url, { method: 'HEAD', cache: 'no-store' })
+            .then(function (res) {
+              if (res.ok) {
+                return true;
+              }
+              if (res.status === 405) {
+                return fetch(url, { method: 'GET', cache: 'no-store' }).then(function (r) { return r.ok; });
+              }
+              return false;
+            })
+            .catch(function () {
+              return false;
+            })
+            .then(function (ok) {
+              finished += 1;
+              entry.badge.classList.remove('is-checking');
+              if (ok) {
+                readyCount += 1;
+                entry.badge.classList.add('is-ready');
+                entry.badge.textContent = '已发布';
+              } else {
+                entry.card.classList.add('is-missing');
+                entry.badge.textContent = '未发布';
+              }
+              updateSummary();
+            });
+        });
+
+        updateSummary();
+      }
+
+      function applyFilter() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var visibleCount = 0;
+        var sections = sectionsEl.querySelectorAll('.section');
+
+        cards.forEach(function (entry) {
+          var matched = !q || entry.card.dataset.search.indexOf(q) !== -1;
+          entry.card.classList.toggle('hidden', !matched);
+          if (matched) visibleCount += 1;
+        });
+
+        sections.forEach(function (sec) {
+          var hasVisible = sec.querySelectorAll('.card:not(.hidden)').length > 0;
+          sec.classList.toggle('hidden', !hasVisible);
+        });
+
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      render();
+      checkAvailability();
+      searchInput.addEventListener('input', applyFilter);
+    })();
+  </script>
+</body>
+</html>
