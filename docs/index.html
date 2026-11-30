@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="axhub-nav-index" content="true" />
   <title>租号帮原型导航 - yyzy_prd</title>
   <style>
     :root {
@@ -307,15 +308,18 @@
 
         cards.forEach(function (entry) {
           var url = './' + entry.item.id + '/index.html';
-          fetch(url, { method: 'HEAD', cache: 'no-store' })
+          fetch(url, { method: 'GET', cache: 'no-store' })
             .then(function (res) {
-              if (res.ok) {
+              if (!res.ok) {
+                return false;
+              }
+              return res.text().then(function (html) {
+                if (!html) return false;
+                if (html.indexOf('axhub-nav-index') !== -1 || html.indexOf('axhub-nav-404') !== -1) {
+                  return false;
+                }
                 return true;
-              }
-              if (res.status === 405) {
-                return fetch(url, { method: 'GET', cache: 'no-store' }).then(function (r) { return r.ok; });
-              }
-              return false;
+              });
             })
             .catch(function () {
               return false;
