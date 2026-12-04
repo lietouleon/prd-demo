@@ -13,11 +13,6 @@
       --text: #111827;
       --text-secondary: #6b7280;
       --primary: #1677ff;
-      --primary-bg: #e6f4ff;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --muted: #6b7280;
-      --muted-bg: #f3f4f6;
       --radius: 12px;
     }
 
@@ -96,6 +91,10 @@
       margin-top: 28px;
     }
 
+    .section:first-child {
+      margin-top: 0;
+    }
+
     .section-title {
       margin: 0 0 12px;
       font-size: 14px;
@@ -113,8 +112,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      padding: 16px 18px;
+      gap: 10px;
+      padding: 18px 20px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -129,44 +128,11 @@
       transform: translateY(-1px);
     }
 
-    .card.is-missing {
-      opacity: 0.72;
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
     .card-name {
       margin: 0;
       font-size: 15px;
       font-weight: 600;
       color: var(--text);
-    }
-
-    .badge {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      background: var(--muted-bg);
-      color: var(--muted);
-    }
-
-    .badge.is-ready {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .badge.is-checking {
-      background: var(--primary-bg);
-      color: var(--primary);
     }
 
     .card-path {
@@ -196,173 +162,137 @@
     <header class="header">
       <div>
         <h1 class="title">租号帮原型导航</h1>
-        <p class="subtitle">点击已发布的原型卡片即可直接预览；未发布条目需先在 Axhub Make 导出推送。</p>
+        <p class="subtitle">点击原型卡片即可直接预览</p>
       </div>
       <div class="toolbar">
         <input id="searchInput" class="search" type="search" placeholder="搜索原型名称或目录..." aria-label="搜索原型" />
       </div>
     </header>
 
-    <div id="summary" class="summary">正在检测已发布原型状态...</div>
+    <div id="summary" class="summary">正在加载原型目录...</div>
     <div id="sections"></div>
     <div id="emptyState" class="empty hidden">没有匹配的原型条目</div>
   </main>
 
   <script>
     (function () {
-      var GROUPS = [
-        {
-          title: '核心业务端',
-          items: [
-            { id: 'owner-management-console', title: '租号帮-号主端-PC' },
-            { id: 'order-detail-asset-snapshot', title: '订单详情资产快照' },
-            { id: 'rental-platform', title: '租号帮-用户端-PC' },
-            { id: 'owner-account-management', title: '号主账号管理' },
-            { id: 'store-business-analysis', title: '店铺经营分析' },
-            { id: 'axure-html-1792064866061', title: '账号管理-移动端' }
-          ]
-        },
-        {
-          title: '租号帮-管理后台',
-          items: [
-            { id: 'coupon-records', title: '卡券记录' },
-            { id: 'account-anomaly-statistics', title: '账号异常统计' },
-            { id: 'account-authorization-statistics', title: '账号授权统计' },
-            { id: 'advertising-data', title: '广告数据' },
-            { id: 'account-anomaly-statistics-wireframe', title: '账号异常统计（线框版）' }
-          ]
-        }
-      ];
-
       var sectionsEl = document.getElementById('sections');
       var summaryEl = document.getElementById('summary');
       var searchInput = document.getElementById('searchInput');
       var emptyState = document.getElementById('emptyState');
-      var cards = [];
+      var allCards = [];
 
-      function render() {
+      function groupItems(items) {
+        var map = new Map();
+        items.forEach(function (item) {
+          var key = item.group || '';
+          if (!map.has(key)) {
+            map.set(key, []);
+          }
+          map.get(key).push(item);
+        });
+        return Array.from(map.entries()).map(function (entry) {
+          return { title: entry[0], items: entry[1] };
+        });
+      }
+
+      function render(items) {
         sectionsEl.innerHTML = '';
-        cards = [];
+        allCards = [];
 
-        GROUPS.forEach(function (group) {
+        var groups = groupItems(items);
+        var hasNamedGroups = groups.some(function (g) { return Boolean(g.title); });
+
+        groups.forEach(function (group) {
           var section = document.createElement('section');
           section.className = 'section';
 
-          var heading = document.createElement('h2');
-          heading.className = 'section-title';
-          heading.textContent = group.title;
+          if (hasNamedGroups) {
+            var heading = document.createElement('h2');
+            heading.className = 'section-title';
+            heading.textContent = group.title || '其他原型';
+            section.appendChild(heading);
+          }
 
           var grid = document.createElement('div');
           grid.className = 'grid';
 
           group.items.forEach(function (item) {
-            var href = './' + item.id + '/';
+            var relPath = item.path || item.id;
+            var href = './' + relPath + '/';
+
             var card = document.createElement('a');
             card.className = 'card';
             card.href = href;
-            card.dataset.search = (item.title + ' ' + item.id).toLowerCase();
-
-            var top = document.createElement('div');
-            top.className = 'card-top';
+            card.dataset.search = (item.title + ' ' + relPath + ' ' + (item.group || '')).toLowerCase();
 
             var name = document.createElement('h3');
             name.className = 'card-name';
-            name.textContent = item.title;
-
-            var badge = document.createElement('span');
-            badge.className = 'badge is-checking';
-            badge.textContent = '检测中';
-
-            top.appendChild(name);
-            top.appendChild(badge);
+            name.textContent = item.title || item.id;
 
             var pathEl = document.createElement('div');
             pathEl.className = 'card-path';
             pathEl.textContent = href;
 
-            card.appendChild(top);
+            card.appendChild(name);
             card.appendChild(pathEl);
             grid.appendChild(card);
 
-            cards.push({ item: item, card: card, badge: badge, section: section });
+            allCards.push(card);
           });
 
-          section.appendChild(heading);
           section.appendChild(grid);
           sectionsEl.appendChild(section);
         });
-      }
 
-      function checkAvailability() {
-        var readyCount = 0;
-        var finished = 0;
-        var total = cards.length;
-
-        function updateSummary() {
-          if (finished < total) {
-            summaryEl.textContent = '正在检测发布状态 (' + finished + '/' + total + ')...';
-          } else {
-            summaryEl.textContent = '共 ' + total + ' 个原型，其中 ' + readyCount + ' 个已在当前站点发布';
-          }
-        }
-
-        cards.forEach(function (entry) {
-          var url = './' + entry.item.id + '/index.html';
-          fetch(url, { method: 'GET', cache: 'no-store' })
-            .then(function (res) {
-              if (!res.ok) {
-                return false;
-              }
-              return res.text().then(function (html) {
-                if (!html) return false;
-                if (html.indexOf('axhub-nav-index') !== -1 || html.indexOf('axhub-nav-404') !== -1) {
-                  return false;
-                }
-                return true;
-              });
-            })
-            .catch(function () {
-              return false;
-            })
-            .then(function (ok) {
-              finished += 1;
-              entry.badge.classList.remove('is-checking');
-              if (ok) {
-                readyCount += 1;
-                entry.badge.classList.add('is-ready');
-                entry.badge.textContent = '已发布';
-              } else {
-                entry.card.classList.add('is-missing');
-                entry.badge.textContent = '未发布';
-              }
-              updateSummary();
-            });
-        });
-
-        updateSummary();
+        applyFilter();
       }
 
       function applyFilter() {
         var q = (searchInput.value || '').trim().toLowerCase();
         var visibleCount = 0;
-        var sections = sectionsEl.querySelectorAll('.section');
+        var total = allCards.length;
 
-        cards.forEach(function (entry) {
-          var matched = !q || entry.card.dataset.search.indexOf(q) !== -1;
-          entry.card.classList.toggle('hidden', !matched);
+        allCards.forEach(function (card) {
+          var matched = !q || card.dataset.search.indexOf(q) !== -1;
+          card.classList.toggle('hidden', !matched);
           if (matched) visibleCount += 1;
         });
 
-        sections.forEach(function (sec) {
+        sectionsEl.querySelectorAll('.section').forEach(function (sec) {
           var hasVisible = sec.querySelectorAll('.card:not(.hidden)').length > 0;
           sec.classList.toggle('hidden', !hasVisible);
         });
 
+        if (total === 0) {
+          summaryEl.textContent = '暂无已发布原型';
+          emptyState.textContent = '暂无可展示的原型条目';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        summaryEl.textContent = q
+          ? '已筛选出 ' + visibleCount + ' / 共 ' + total + ' 个原型'
+          : '共 ' + total + ' 个原型';
+        emptyState.textContent = '没有匹配的原型条目';
         emptyState.classList.toggle('hidden', visibleCount > 0);
       }
 
-      render();
-      checkAvailability();
+      fetch('./catalog.json', { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var items = Array.isArray(data && data.items) ? data.items : [];
+          render(items);
+        })
+        .catch(function () {
+          summaryEl.textContent = '目录加载失败';
+          emptyState.textContent = '无法加载 catalog.json，请稍后刷新重试';
+          emptyState.classList.remove('hidden');
+        });
+
       searchInput.addEventListener('input', applyFilter);
     })();
   </script>

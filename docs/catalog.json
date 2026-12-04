@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "order-detail-asset-snapshot",
+      "path": "order-detail-asset-snapshot",
+      "title": "订单详情（资产快照）",
+      "group": ""
+    },
+    {
+      "id": "advertising-data",
+      "path": "advertising-data",
+      "title": "广告数据",
+      "group": ""
+    },
+    {
+      "id": "owner-management-console",
+      "path": "owner-management-console",
+      "title": "号主 PC 管理后台",
+      "group": ""
+    },
+    {
+      "id": "rental-platform",
+      "path": "rental-platform",
+      "title": "租号帮 · 公开侧租号平台",
+      "group": ""
+    }
+  ]
+}
