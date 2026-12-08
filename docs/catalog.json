@@ -19,6 +19,12 @@
       "group": ""
     },
     {
+      "id": "powerbank-miniapp",
+      "path": "powerbank-miniapp",
+      "title": "闪充-共享充电宝小程序",
+      "group": ""
+    },
+    {
       "id": "rental-platform",
       "path": "rental-platform",
       "title": "租号帮 · 公开侧租号平台",
