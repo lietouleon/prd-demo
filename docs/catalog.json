@@ -25,6 +25,12 @@
       "group": ""
     },
     {
+      "id": "account-unfreeze-modal",
+      "path": "account-unfreeze-modal",
+      "title": "账号极速解冻弹窗",
+      "group": ""
+    },
+    {
       "id": "rental-platform",
       "path": "rental-platform",
       "title": "租号帮 · 公开侧租号平台",
